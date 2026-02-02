@@ -1,0 +1,507 @@
+import React, { useState, useMemo, useRef } from 'react';
+import { 
+  Search, Calendar, Clock, MapPin, 
+  Music, Info, Share2, 
+  ExternalLink, Zap, ChevronRight, AlertCircle, Shuffle,
+  Mountain, Home, Compass, Radio, Activity, LayoutGrid, ArrowRightLeft, AlertTriangle
+} from 'lucide-react';
+
+const App = () => {
+  const [day, setDay] = useState('all'); // 'all', 1, 2
+  const [activeTab, setActiveTab] = useState('grilla'); // 'grilla', 'info'
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedStage, setSelectedStage] = useState('Todos');
+
+  // Datos oficiales del Cosquín Rock 2026
+  const festivalData = {
+    1: [ // Sábado 14 de Febrero
+      { stage: 'Escenario Norte', artists: [
+        { name: 'Kill Flora', time: '14:30', genre: 'Indie Rock' },
+        { name: 'Eruca Sativa', time: '15:20', genre: 'Rock Alternativo' },
+        { name: 'El Zar', time: '16:30', genre: 'Indie Pop' },
+        { name: 'Turf', time: '17:50', genre: 'Rock/Pop' },
+        { name: 'Dillom', time: '19:30', genre: 'Urban/Alternative' },
+        { name: 'Babasónicos', time: '21:20', genre: 'Rock Pop' },
+        { name: 'Lali', time: '23:20', genre: 'Pop' },
+        { name: 'Los Caligaris', time: '00:40', genre: 'Ska/Rock' }
+      ]},
+      { stage: 'Escenario Sur', artists: [
+        { name: 'Fantasmagoría', time: '14:30', genre: 'Rock' },
+        { name: 'La Mississippi', time: '15:20', genre: 'Blues/Rock' },
+        { name: 'Emi', time: '16:30', genre: 'Rock' },
+        { name: 'Cruzando el Charco', time: '17:50', genre: 'Rock Latino' },
+        { name: 'Ciro y Los Persas', time: '19:40', genre: 'Rock' },
+        { name: 'La Vela Puerca', time: '21:40', genre: 'Ska/Rock' },
+        { name: 'Las Pelotas', time: '23:20', genre: 'Rock' },
+        { name: 'Viejas Locas x Fachi y Abel', time: '00:40', genre: 'Rock Stone' }
+      ]},
+      { stage: 'Escenario Boomerang', artists: [
+        { name: 'Microtul', time: '14:10', genre: 'Electronic/Pop' },
+        { name: '1915', time: '14:50', genre: 'Indie Rock' },
+        { name: 'Un Muerto Más', time: '15:40', genre: 'Alternative' },
+        { name: 'Girl Ultra', time: '16:30', genre: 'R&B' },
+        { name: 'Hermanos Gutiérrez', time: '17:20', genre: 'Instrumental' },
+        { name: 'Indios', time: '18:20', genre: 'Pop Rock' },
+        { name: 'Estelares', time: '19:20', genre: 'Rock Pop' },
+        { name: 'Abel Pintos', time: '20:40', genre: 'Pop' },
+        { name: 'La Franela', time: '21:50', genre: 'Rock' },
+        { name: 'Coti', time: '23:10', genre: 'Pop Rock' },
+        { name: 'Amigos de Artistas', time: '00:30', genre: 'Jam Session' }
+      ]},
+      { stage: 'La Plaza (Electronic)', artists: [
+        { name: 'Claudio Ricci', time: '16:00', genre: 'House' },
+        { name: 'Valentín Huedo B2B Bruz', time: '17:00', genre: 'Electronic' },
+        { name: 'Lehar B2B Santiago García', time: '19:00', genre: 'Melodic Techno' },
+        { name: 'Sora', time: '21:00', genre: 'Electronic' },
+        { name: 'Arkadyan', time: '22:30', genre: 'Organic House' }
+      ]},
+      { stage: 'La Casita del Blues', artists: [
+        { name: "Golo's Band", time: '14:15', genre: 'Blues' },
+        { name: 'Los Mentidores', time: '15:05', genre: 'Blues' },
+        { name: 'Las Witches', time: '15:55', genre: 'Rock' },
+        { name: 'Le Dracs', time: '16:50', genre: 'Blues' },
+        { name: 'Perro Suizo', time: '17:45', genre: 'Soul/Rock' },
+        { name: 'Misty Soul Choir', time: '18:40', genre: 'Gospel/Soul' },
+        { name: 'Tango & Roll', time: '19:35', genre: 'Tango Rock' },
+        { name: 'Wayra Iglesias', time: '20:30', genre: 'Rock/Blues' },
+        { name: 'Los Espíritus', time: '21:25', genre: 'Psicodelia' },
+        { name: 'Piti Fernández', time: '22:30', genre: 'Rock' },
+        { name: 'Les Diabolettes', time: '23:35', genre: 'Vocal Jazz' }
+      ]}
+    ],
+    2: [ // Domingo 15 de Febrero
+      { stage: 'Escenario Norte', artists: [
+        { name: 'Sofi Mora', time: '14:30', genre: 'Pop' },
+        { name: 'Blair', time: '15:20', genre: 'Indie' },
+        { name: 'Gauchito Club', time: '16:30', genre: 'Indie Tropical' },
+        { name: 'Bándalos Chinos', time: '17:50', genre: 'Indie Pop' },
+        { name: 'Fito Páez', time: '19:10', genre: 'Rock' },
+        { name: 'Airbag', time: '20:55', genre: 'Hard Rock' },
+        { name: 'YSY A', time: '23:00', genre: 'Trap' },
+        { name: 'Caras Extrañas', time: '00:20', genre: 'Rock' }
+      ]},
+      { stage: 'Escenario Sur', artists: [
+        { name: 'Ainda', time: '14:20', genre: 'Indie Pop' },
+        { name: 'Kapanga', time: '15:10', genre: 'Rock/Ska' },
+        { name: 'Pappo x Juanse', time: '16:25', genre: 'Rock & Blues' },
+        { name: 'El Plan de la Mariposa', time: '17:45', genre: 'Rock Alternativo' },
+        { name: 'Divididos', time: '19:40', genre: 'Rock' },
+        { name: 'Trueno', time: '21:30', genre: 'Hip Hop' },
+        { name: 'Guasones', time: '23:10', genre: 'Rock' },
+        { name: 'Louta', time: '00:50', genre: 'Pop/Performance' }
+      ]},
+      { stage: 'Escenario Montaña', artists: [
+        { name: 'Renzo Leali', time: '14:30', genre: 'Electronic' },
+        { name: 'Beats Modernos', time: '15:00', genre: 'Groove' },
+        { name: 'Gustavo Cordera', time: '15:50', genre: 'Rock' },
+        { name: 'Los Pericos', time: '17:00', genre: 'Reggae' },
+        { name: 'Silvestre y La Naranja', time: '18:30', genre: 'Pop Rock' },
+        { name: 'Morat', time: '20:20', genre: 'Pop Rock' },
+        { name: 'Las Pastillas del Abuelo', time: '22:20', genre: 'Rock' },
+        { name: 'Peces Raros', time: '00:00', genre: 'Electro Rock' },
+        { name: 'Mariano Mellino', time: '01:00', genre: 'Progressive House' }
+      ]},
+      { stage: 'Escenario Paraguay', artists: [
+        { name: 'Wanda Jael', time: '14:20', genre: 'Pop/R&B' },
+        { name: 'T&K', time: '15:10', genre: 'Rap' },
+        { name: 'Malandro', time: '16:10', genre: 'Trap/Rap' },
+        { name: 'Gauchos of the Pampa', time: '17:20', genre: 'Rock Folk' },
+        { name: 'Devendra Banhart', time: '18:20', genre: 'Indie Folk' },
+        { name: 'Dum Chica', time: '19:30', genre: 'Post-Punk' },
+        { name: 'Marky Ramone', time: '20:30', genre: 'Punk Rock' },
+        { name: 'David Ellefson', time: '21:35', genre: 'Heavy Metal' },
+        { name: 'CTM', time: '22:35', genre: 'Heavy Metal' },
+        { name: 'Six Sex', time: '23:35', genre: 'Urban' },
+        { name: 'El Club de la Serpiente', time: '00:45', genre: 'Disco/Funk' }
+      ]},
+      { stage: 'La Plaza (Electronic)', artists: [
+        { name: 'Lourdes Lourdes', time: '16:00', genre: 'Electronic' },
+        { name: 'Glauco Di Mambro', time: '17:00', genre: 'Organic House' },
+        { name: 'Brigado Crew', time: '18:00', genre: 'Techno' },
+        { name: 'Deer Jade', time: '19:30', genre: 'Electronic' },
+        { name: 'Franky Wah', time: '21:00', genre: 'Progressive House' },
+        { name: 'Kölsch', time: '22:30', genre: 'Techno' },
+        { name: 'Matthias Tanzmann', time: '00:00', genre: 'Tech House' }
+      ]}
+    ]
+  };
+
+  const stages = useMemo(() => {
+    const allStages = [
+      ...festivalData[1].map(s => s.stage),
+      ...festivalData[2].map(s => s.stage)
+    ];
+    return ['Todos', ...new Set(allStages)];
+  }, []);
+
+  const getStageIcon = (stage) => {
+    switch (stage) {
+      case 'Escenario Norte': return <Compass size={14} />;
+      case 'Escenario Sur': return <Compass size={14} className="rotate-180" />;
+      case 'Escenario Montaña': return <Mountain size={14} />;
+      case 'Escenario Paraguay': return <Radio size={14} />;
+      case 'La Plaza (Electronic)': return <Zap size={14} />;
+      case 'Escenario Boomerang': return <ArrowRightLeft size={14} />;
+      case 'La Casita del Blues': return <Home size={14} />;
+      default: return <LayoutGrid size={14} />;
+    }
+  };
+
+  const timeToMinutes = (timeStr) => {
+    const [h, m] = timeStr.split(':').map(Number);
+    return h * 60 + m;
+  };
+
+  const getOverlappingArtists = (targetArtistName, targetTime, targetDay, targetStage) => {
+    let overlaps = [];
+    const targetMin = timeToMinutes(targetTime);
+    
+    festivalData[targetDay].forEach(s => {
+      if (s.stage !== targetStage) {
+        const clashingArtists = s.artists.filter(a => {
+          const otherMin = timeToMinutes(a.time);
+          return Math.abs(targetMin - otherMin) <= 60 && a.name !== targetArtistName;
+        });
+        clashingArtists.forEach(o => overlaps.push({ ...o, stage: s.stage }));
+      }
+    });
+    return overlaps.sort((a, b) => 
+      Math.abs(timeToMinutes(a.time) - targetMin) - Math.abs(timeToMinutes(b.time) - targetMin)
+    );
+  };
+
+  const filteredResults = useMemo(() => {
+    const query = searchQuery.toLowerCase();
+    const daysToFilter = (query.length > 0 || day === 'all') ? [1, 2] : [day];
+    
+    let results = [];
+    daysToFilter.forEach(d => {
+      festivalData[d].forEach(s => {
+        const matchesStage = selectedStage === 'Todos' || s.stage === selectedStage;
+        if (!matchesStage) return;
+
+        const matchingArtists = s.artists.filter(a => a.name.toLowerCase().includes(query));
+        
+        if (matchingArtists.length > 0) {
+          let dayGroup = results.find(r => r.day === d);
+          if (!dayGroup) {
+            dayGroup = { day: d, stages: [] };
+            results.push(dayGroup);
+          }
+          dayGroup.stages.push({
+            stage: s.stage,
+            artists: matchingArtists.map(artist => ({
+              ...artist,
+              overlaps: getOverlappingArtists(artist.name, artist.time, d, s.stage)
+            }))
+          });
+        }
+      });
+    });
+    return results;
+  }, [day, searchQuery, selectedStage]);
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-neutral-100 font-sans selection:bg-yellow-400 selection:text-black">
+      
+      {/* ESTILOS DE BARRA DE DESPLAZAMIENTO PERSONALIZADOS */}
+      <style>{`
+        ::-webkit-scrollbar {
+          width: 8px;
+          height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+          background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: #262626;
+          border-radius: 10px;
+          border: 2px solid #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: #eab308;
+        }
+
+        .stage-scroll-container::-webkit-scrollbar {
+          height: 4px;
+        }
+        .stage-scroll-container::-webkit-scrollbar-track {
+          background: rgba(255, 255, 255, 0.02);
+          border-radius: 10px;
+          margin: 0 24px;
+        }
+        .stage-scroll-container::-webkit-scrollbar-thumb {
+          background: rgba(234, 179, 8, 0.2);
+          border-radius: 10px;
+        }
+        .stage-scroll-container::-webkit-scrollbar-thumb:hover {
+          background: rgba(234, 179, 8, 0.6);
+        }
+      `}</style>
+      
+      {/* HEADER PRINCIPAL */}
+      <header className="bg-neutral-900/90 border-b border-white/10 pt-8 pb-4 px-6 sticky top-0 z-50 backdrop-blur-3xl shadow-2xl">
+        <div className="max-w-4xl mx-auto">
+          
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
+            <div>
+              <h1 className="text-4xl font-black italic tracking-tighter text-yellow-400 leading-none drop-shadow-sm">
+                COSQUÍN ROCK <span className="text-white not-italic">2026</span>
+              </h1>
+              <div className="flex items-center gap-4 mt-3">
+                <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-[0.2em] flex items-center gap-2">
+                  <MapPin size={12} className="text-red-500" /> Aeródromo Punilla
+                </p>
+                <div className="w-1 h-1 bg-neutral-700 rounded-full"></div>
+                <p className="text-[10px] font-bold text-yellow-400/80 uppercase tracking-[0.2em]">25 ANIVERSARIO</p>
+              </div>
+            </div>
+            
+            <div className="flex bg-neutral-800/40 rounded-2xl p-1.5 border border-white/5 shadow-inner self-stretch md:self-auto backdrop-blur-md">
+              <button 
+                onClick={() => setDay('all')}
+                className={`flex-1 md:flex-none px-5 py-2.5 rounded-xl text-[10px] font-black transition-all duration-300 ${day === 'all' ? 'bg-white text-black shadow-lg scale-105' : 'text-neutral-500 hover:text-neutral-300'}`}
+              >
+                TODO EL FESTIVAL
+              </button>
+              <button 
+                onClick={() => setDay(1)}
+                className={`flex-1 md:flex-none px-5 py-2.5 rounded-xl text-[10px] font-black transition-all duration-300 ${day === 1 ? 'bg-yellow-400 text-black shadow-lg scale-105' : 'text-neutral-500 hover:text-neutral-300'}`}
+              >
+                SÁBADO 14
+              </button>
+              <button 
+                onClick={() => setDay(2)}
+                className={`flex-1 md:flex-none px-5 py-2.5 rounded-xl text-[10px] font-black transition-all duration-300 ${day === 2 ? 'bg-yellow-400 text-black shadow-lg scale-105' : 'text-neutral-500 hover:text-neutral-300'}`}
+              >
+                DOMINGO 15
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-6">
+            <div className="relative group">
+              <div className="absolute inset-0 bg-yellow-400/5 blur-xl group-focus-within:bg-yellow-400/10 transition-all rounded-full"></div>
+              <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-neutral-500 group-focus-within:text-yellow-400 transition-colors" size={20} />
+              <input 
+                type="text" 
+                placeholder="Busca una banda para ver sus cruces..." 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="relative w-full bg-neutral-800/60 border border-white/10 rounded-[24px] py-5 pl-14 pr-6 text-base font-semibold focus:outline-none focus:ring-4 focus:ring-yellow-400/20 focus:bg-neutral-800 transition-all placeholder:text-neutral-600 shadow-xl"
+              />
+            </div>
+
+            <div className="relative -mx-6 md:-mx-0">
+              <div className="flex gap-3 overflow-x-auto px-6 md:px-0 pb-4 stage-scroll-container scroll-smooth snap-x">
+                {stages.map(s => {
+                  const isActive = selectedStage === s;
+                  return (
+                    <button
+                      key={s}
+                      onClick={() => setSelectedStage(s)}
+                      className={`snap-start flex items-center gap-2.5 whitespace-nowrap px-5 py-3.5 rounded-2xl text-[11px] font-bold uppercase tracking-wider transition-all duration-300 border ${
+                        isActive 
+                          ? 'bg-yellow-400 text-black border-yellow-400 shadow-[0_8px_20px_rgba(250,204,21,0.25)] scale-105 z-20' 
+                          : 'bg-neutral-900/40 text-neutral-500 border-white/5 hover:border-white/20 hover:text-neutral-300 hover:bg-neutral-800/60'
+                      }`}
+                    >
+                      <span className={`${isActive ? 'text-black' : 'text-yellow-400/60'}`}>
+                        {getStageIcon(s)}
+                      </span>
+                      {s}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* CONTENIDO PRINCIPAL */}
+      <main className="max-w-4xl mx-auto px-6 py-12 pb-40">
+        
+        {activeTab === 'grilla' ? (
+          <div className="space-y-24">
+            {filteredResults.length > 0 ? filteredResults.map((dayGroup) => (
+              <div key={dayGroup.day} className="space-y-16">
+                
+                <div className="flex items-center gap-6">
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+                  <div className="flex flex-col items-center">
+                    <h2 className="text-[11px] font-black tracking-[0.4em] text-yellow-400 uppercase mb-1">
+                      {dayGroup.day === 1 ? 'Sábado 14 de Febrero' : 'Domingo 15 de Febrero'}
+                    </h2>
+                    <div className="w-12 h-1 bg-yellow-400 rounded-full"></div>
+                  </div>
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+                </div>
+
+                {dayGroup.stages.map((stage, sIdx) => (
+                  <section key={sIdx} className="animate-in fade-in slide-in-from-bottom-6 duration-700">
+                    <div className="flex items-center justify-between mb-8 px-2">
+                      <div className="flex items-center gap-4">
+                        <div className="p-3 bg-neutral-900 border border-white/10 rounded-2xl shadow-xl text-yellow-400">
+                          {getStageIcon(stage.stage)}
+                        </div>
+                        <h2 className="text-2xl font-black uppercase tracking-tight text-white">
+                          {stage.stage}
+                        </h2>
+                      </div>
+                      <div className="h-[1px] flex-1 mx-6 bg-white/5 hidden md:block"></div>
+                      <span className="text-[9px] font-black text-neutral-600 uppercase tracking-widest bg-neutral-900 px-3 py-1 rounded-full border border-white/5">
+                        {stage.artists.length} ARTISTAS
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      {stage.artists.map((artist, aIdx) => (
+                        <div 
+                          key={aIdx}
+                          className="group relative overflow-hidden bg-neutral-900/50 border border-white/10 rounded-[40px] p-8 hover:bg-neutral-900/90 transition-all duration-500 hover:border-yellow-400/30 hover:shadow-2xl"
+                        >
+                          <div className="absolute -right-10 -top-10 w-32 h-32 bg-yellow-400/5 blur-[60px] rounded-full"></div>
+
+                          <div className="flex flex-col gap-4 relative z-10">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2 bg-yellow-400 text-black px-4 py-2 rounded-2xl shadow-lg">
+                                <Clock size={16} strokeWidth={3} />
+                                <span className="text-sm font-black tracking-widest">
+                                  {artist.time} HS
+                                </span>
+                              </div>
+                              {(searchQuery || day === 'all') && (
+                                <span className="text-[10px] font-black bg-neutral-800 text-neutral-400 border border-white/5 px-3 py-1.5 rounded-xl uppercase tracking-wider">
+                                  DÍA {dayGroup.day}
+                                </span>
+                              )}
+                            </div>
+                            
+                            <h3 className="text-3xl font-black text-white group-hover:text-yellow-400 tracking-tight transition-colors duration-300">
+                              {artist.name}
+                            </h3>
+                            
+                            <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-[0.2em]">
+                              {artist.genre}
+                            </span>
+
+                            {artist.overlaps && artist.overlaps.length > 0 && (
+                              <div className="mt-8 pt-6 border-t border-white/5">
+                                <div className="flex items-center gap-3 mb-5">
+                                  <div className="p-2 bg-red-500/20 rounded-lg">
+                                    <AlertTriangle size={14} className="text-red-500" />
+                                  </div>
+                                  <span className="text-[11px] font-black text-red-500/80 uppercase tracking-widest">Se pisa con otros shows:</span>
+                                </div>
+                                <div className="space-y-3">
+                                  {artist.overlaps.map((other, oIdx) => (
+                                    <div key={oIdx} className="flex items-center justify-between bg-white/[0.02] p-4 rounded-2xl border border-white/[0.04] hover:bg-white/[0.06] transition-colors border-l-4 border-l-red-500/30">
+                                      <div className="flex flex-col">
+                                        <div className="flex items-center gap-2">
+                                          <span className="text-[14px] font-black text-neutral-200">{other.name}</span>
+                                          <span className="text-[10px] font-bold text-yellow-400/60 bg-yellow-400/5 px-2 py-0.5 rounded-md">{other.time} HS</span>
+                                        </div>
+                                        <div className="flex items-center gap-1.5 mt-1 opacity-40">
+                                          {getStageIcon(other.stage)}
+                                          <span className="text-[10px] font-bold uppercase tracking-tighter">{other.stage}</span>
+                                        </div>
+                                      </div>
+                                      <ChevronRight size={16} className="text-neutral-800" />
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            )) : (
+              <div className="text-center py-40 bg-neutral-900/20 rounded-[60px] border-2 border-dashed border-white/5">
+                <div className="w-20 h-20 bg-neutral-900 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl border border-white/5">
+                  <Search size={32} className="text-neutral-700" />
+                </div>
+                <p className="text-neutral-500 font-black uppercase tracking-widest text-sm mb-6">Artista no encontrado</p>
+                <button 
+                   onClick={() => { setSearchQuery(''); setSelectedStage('Todos'); setDay('all'); }}
+                   className="px-8 py-4 bg-yellow-400 text-black font-black rounded-2xl text-[10px] uppercase shadow-2xl hover:scale-105 transition-all"
+                >
+                   Limpiar Filtros
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-12 animate-in fade-in duration-500">
+             {/* Eliminadas las tarjetas de Maps y Cashless por solicitud del usuario */}
+             <div className="bg-yellow-400 p-12 rounded-[60px] text-black shadow-2xl relative overflow-hidden">
+                <div className="flex items-center gap-6 mb-10 relative z-10">
+                  <div className="p-4 bg-black rounded-[24px] shadow-2xl">
+                    <Info size={28} className="text-yellow-400" />
+                  </div>
+                  <h3 className="text-4xl font-black italic uppercase leading-none tracking-tighter text-black">Info Crucial</h3>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-12 relative z-10">
+                  <div className="space-y-6">
+                    <h4 className="font-black text-xs uppercase border-b-2 border-black/20 pb-2 flex items-center gap-2">
+                       <AlertCircle size={16}/> Seguridad
+                    </h4>
+                    <p className="text-sm font-bold leading-relaxed opacity-80">
+                      • Ingreso desde las 14:00 hs.<br/>
+                      • DNI y QR oficial obligatorios.<br/>
+                      • Los horarios informados son de inicio.<br/>
+                      • Usá calzado cómodo, el predio es inmenso.
+                    </p>
+                  </div>
+                  <div className="space-y-6">
+                    <h4 className="font-black text-xs uppercase border-b-2 border-black/20 pb-2 flex items-center gap-2">
+                       <Shuffle size={16}/> Cruces
+                    </h4>
+                    <p className="text-sm font-bold leading-relaxed opacity-80">
+                      • El sistema detecta shows en otros escenarios que ocurren simultáneamente (ventana de 60 min) para ayudarte a decidir.
+                    </p>
+                  </div>
+                </div>
+             </div>
+          </div>
+        )}
+      </main>
+
+      {/* NAVEGACIÓN INFERIOR TRANSPARENTE */}
+      <footer className="fixed bottom-0 left-0 right-0 p-4 z-[60] pointer-events-none">
+        <nav className="max-w-xs mx-auto bg-neutral-900/40 backdrop-blur-3xl border border-white/10 rounded-[36px] p-2 flex items-center justify-between shadow-[0_30px_100px_rgba(0,0,0,0.8)] pointer-events-auto ring-1 ring-white/10">
+          <button 
+            onClick={() => setActiveTab('grilla')}
+            className={`flex-1 flex flex-col items-center gap-1.5 py-4 rounded-[28px] transition-all duration-500 ${activeTab === 'grilla' ? 'bg-yellow-400/80 text-black font-black shadow-xl scale-105' : 'text-neutral-500 hover:text-neutral-300'}`}
+          >
+            <Calendar size={22} strokeWidth={activeTab === 'grilla' ? 3 : 2} />
+            <span className="text-[9px] uppercase tracking-[0.2em] font-black">GRILLA</span>
+          </button>
+          
+          <div className="w-px h-10 bg-white/10 mx-2"></div>
+          
+          <button 
+            onClick={() => setActiveTab('info')}
+            className={`flex-1 flex flex-col items-center gap-1.5 py-4 rounded-[28px] transition-all duration-500 ${activeTab === 'info' ? 'bg-yellow-400/80 text-black font-black shadow-xl scale-105' : 'text-neutral-500 hover:text-neutral-300'}`}
+          >
+            <Info size={22} strokeWidth={activeTab === 'info' ? 3 : 2} />
+            <span className="text-[9px] uppercase tracking-[0.2em] font-black">INFO</span>
+          </button>
+        </nav>
+      </footer>
+
+      {/* EFECTOS DE FONDO */}
+      <div className="fixed top-0 left-0 w-full h-screen pointer-events-none -z-10 overflow-hidden">
+        <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-yellow-400/5 blur-[140px] rounded-full animate-pulse"></div>
+        <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-blue-500/5 blur-[140px] rounded-full"></div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
